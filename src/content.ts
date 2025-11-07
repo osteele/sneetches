@@ -118,16 +118,16 @@ async function updateAnnotationsFromSettings() {
 
 updateAnnotationsFromSettings();
 
-chrome.storage.onChanged.addListener((object, namespace) => {
+chrome.storage.onChanged.addListener(async (object, namespace) => {
   if (namespace === 'sync') {
     const accessTokenChange = object[ACCESS_TOKEN_KEY];
     if (
       accessTokenChange &&
       accessTokenChange.oldValue !== accessTokenChange.newValue
     ) {
-      chrome.storage.local.clear();
+      await chrome.storage.local.clear();
     }
     removeLinkAnnotations();
-    updateAnnotationsFromSettings();
+    await updateAnnotationsFromSettings();
   }
 });
