@@ -13,32 +13,26 @@ interface Entry<T, V> {
 /// If there's an error storing the value, it clears the local storage area.
 /// This is okay in the context of this extension, since persistent settings are
 /// in the sync storage area.
-export function locallyCached<T, V>(
+export async function locallyCached<T, V>(
   key: string,
   version: V,
   thunk: () => T | PromiseLike<T>,
 ): Promise<T> {
-  return new Promise((resolve, reject) =>
-    chrome.storage.local.get([key], (items) => {
-      if (chrome.runtime.lastError) {
-        return reject(chrome.runtime.lastError);
-      }
-      const entry: Entry<T, V> = items[key];
-      const now = Date.now();
-      if (entry && entry.exp > now && entry.ver === version) {
-        resolve(entry.pay);
-      } else {
-        Promise.resolve(thunk()).then((pay) => {
-          const exp = Date.now() + CACHE_DUR_SECONDS * 1000;
-          chrome.storage.local.set(
-            {
-              [key]: { exp, pay, ver: version },
-            },
-            () => chrome.runtime.lastError && chrome.storage.local.clear(),
-          );
-          resolve(pay);
-        }, reject);
-      }
-    }),
-  );
+  const items = await chrome.storage.local.get([key]);
+  const entry: Entry<T, V> = items[key];
+  const now = Date.now();
+  if (entry && entry.exp > now && entry.ver === version) {
+    return entry.pay;
+  } else {
+    const pay = await Promise.resolve(thunk());
+    const exp = Date.now() + CACHE_DUR_SECONDS * 1000;
+    try {
+      await chrome.storage.local.set({
+        [key]: { exp, pay, ver: version },
+      });
+    } catch (error) {
+      await chrome.storage.local.clear();
+    }
+    return pay;
+  }
 }

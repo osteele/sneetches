@@ -5,12 +5,13 @@
   "author": "Oliver Steele",
   "description": "Adds stars next to GitHub repo links",
   "homepage_url": "https://github.com/osteele/sneetches",
-  "manifest_version": 2,
-  "permissions": ["<all_urls>", "storage"],
+  "manifest_version": 3,
+  "permissions": ["storage"],
+  "host_permissions": ["*://*/*"],
   "icons": {
     "128": "images/icon128.png"
   },
-  "applications": {
+  "browser_specific_settings": {
     "gecko": {
       "id": "sneetches@osteele.com"
     }
@@ -23,9 +24,10 @@
     }
   ],
   "options_ui": {
-    "page": "options.html"
+    "page": "options.html",
+    "open_in_tab": false
   },
-  "browser_action": {
+  "action": {
     "default_icon": {
       "128": "images/icon32.png"
     },
